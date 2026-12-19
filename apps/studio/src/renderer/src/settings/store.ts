@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { DefaultPatch, HarnessId, SettingsDefaults, SettingsState, NotificationAction, NotificationPreference, TipsPillDismissSource } from '@studio/events';
+import type { DefaultPatch, HarnessId, SettingsDefaults, SettingsLocale, SettingsState, NotificationAction, NotificationPreference, TipsPillDismissSource } from '@studio/events';
 import { DEFAULT_NOTIFICATIONS, notificationPreference } from '@studio/events';
 import { DEFAULT_NOTIFICATION_SOUND, notificationSoundPreference, type NotificationSoundPreference } from '@studio/events';
 import { telemetryProjectFields } from '../workspace/store.js';
@@ -24,6 +24,9 @@ interface SettingsStore {
   isCodePanelSaving: boolean;
   codePanelSaveFailed: boolean;
   setCodePanel: (enabled: boolean) => Promise<void>;
+  /** Main's stored language choice; absent until someone chooses, when the build's own default stands. */
+  locale: SettingsLocale | undefined;
+  setLocale: (locale: SettingsLocale) => Promise<void>;
   notificationSound: NotificationSoundPreference;
   setNotificationSound: (preference: NotificationSoundPreference) => Promise<void>;
   harness: HarnessId;
@@ -108,6 +111,7 @@ const useSettingsStore = create<SettingsStore>()((set) => ({
     }
   },
   notificationSound: { ...DEFAULT_NOTIFICATION_SOUND },
+  locale: undefined,
   harness: DISPLAY_DEFAULT_HARNESS,
   defaults: NO_DEFAULTS,
   isPrimed: false,
@@ -126,6 +130,7 @@ const useSettingsStore = create<SettingsStore>()((set) => ({
       telemetryConsent: state.telemetryConsent,
       experimentalCodePanel: state.experimentalCodePanel === true,
       notificationSound: notificationSoundPreference(state.notificationSound),
+      locale: state.locale,
       notifications: notificationPreference(state.notifications),
       isPrimed: true,
       harness: state.harness ?? DISPLAY_DEFAULT_HARNESS,
@@ -147,6 +152,9 @@ const useSettingsStore = create<SettingsStore>()((set) => ({
   },
   setNotificationSound: async (preference) => {
     useSettingsStore.getState().apply(await studio().settingsSetNotificationSound(preference));
+  },
+  setLocale: async (locale) => {
+    useSettingsStore.getState().apply(await studio().settingsSetLocale({ locale }));
   },
   setDefault: async (harness, patch) => {
     const show = askDefaults();

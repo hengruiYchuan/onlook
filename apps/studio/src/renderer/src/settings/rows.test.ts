@@ -2,10 +2,11 @@ import { describe, expect, it } from 'bun:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { HarnessId } from '@studio/events';
+import { t } from '@studio/i18n';
 import { effortLevelsFor } from './derive.js';
 import { MODEL_CATALOGS } from './fixtures.js';
 import { READINESS, type Readiness } from './readiness.js';
-import { DefaultAgentRow, effortSelectorFor, modelSelectorFor } from './rows.js';
+import { DefaultAgentRow, LanguageRow, effortSelectorFor, modelSelectorFor, SETTINGS_TESTIDS } from './rows.js';
 
 describe('DefaultAgentRow', () => {
   const labels: Record<Readiness, string> = {
@@ -60,5 +61,35 @@ describe('effortSelectorFor', () => {
     const levels = [...effortLevelsFor(MODEL_CATALOGS.codex, 'gpt-5.6'), 'turbo'];
     const view = effortSelectorFor('xhigh', levels);
     expect(view.choices.find((choice) => choice.value === 'turbo')?.label).toBe('turbo');
+  });
+});
+
+describe('LanguageRow', () => {
+  const render = (value: 'en' | 'ja' | 'zh-CN' | undefined, active: 'en' | 'ja' | 'zh-CN') =>
+    renderToStaticMarkup(createElement(LanguageRow, { value, active, onChange: () => {} }));
+
+  it('offers every language Settings carries, each naming itself', () => {
+    const markup = render('zh-CN', 'zh-CN');
+    expect(markup).toContain(t('settings.language.label'));
+    expect(markup).toContain(t('settings.language.description'));
+    for (const name of ['English', '日本語', '简体中文']) expect(markup).toContain(name);
+  });
+
+  it('shows the language the app opened in while nobody has chosen', () => {
+    expect(render(undefined, 'zh-CN')).toContain(`data-value="zh-CN"`);
+    expect(render(undefined, 'en')).toContain(`data-value="en"`);
+  });
+
+  it('shows the stored choice over the one the app opened in', () => {
+    expect(render('en', 'zh-CN')).toContain(`data-value="en"`);
+  });
+
+  it('offers no developer-only language', () => {
+    expect(render('zh-CN', 'zh-CN')).not.toContain('pseudo');
+  });
+
+  it('sits in its own section in General Settings', () => {
+    const markup = renderToStaticMarkup(createElement(LanguageRow, { value: undefined, active: 'zh-CN', onChange: () => {} }));
+    expect(markup).toContain(`data-testid="${SETTINGS_TESTIDS.languageRow}"`);
   });
 });

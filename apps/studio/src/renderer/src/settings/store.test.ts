@@ -163,10 +163,12 @@ function fakeBridge(): {
   defaultsAnswer: (defaults: SettingsDefaults | Error) => void;
   order: () => string[];
   sets: () => HarnessId[];
+  locales: () => string[];
   patches: () => SetDefaultRequest[];
 } {
   const order: string[] = [];
   const sets: HarnessId[] = [];
+  const locales: string[] = [];
   const patches: SetDefaultRequest[] = [];
   let releaseState: ((state: SettingsState) => void) | undefined;
   let rejectState: ((error: Error) => void) | undefined;
@@ -207,6 +209,10 @@ function fakeBridge(): {
       return nextAnswer instanceof Error ? Promise.reject(nextAnswer) : Promise.resolve(nextAnswer);
     },
     settingsSetNotificationSound(): Promise<SettingsState> {
+      return nextAnswer instanceof Error ? Promise.reject(nextAnswer) : Promise.resolve(nextAnswer);
+    },
+    settingsSetLocale(req: { locale: 'en' | 'ja' | 'zh-CN' }): Promise<SettingsState> {
+      locales.push(req.locale);
       return nextAnswer instanceof Error ? Promise.reject(nextAnswer) : Promise.resolve(nextAnswer);
     },
     settingsSetCodePanel(): Promise<SettingsState> {
@@ -252,6 +258,7 @@ function fakeBridge(): {
     },
     order: () => order,
     sets: () => sets,
+    locales: () => locales,
     patches: () => patches,
   };
 }
@@ -529,6 +536,24 @@ describe('setHarness', () => {
     await useSettingsStore.getState().setHarness('codex');
     expect(bridge.sets()).toEqual(['codex']);
     expect(useSettingsStore.getState().harness).toBe('claude');
+  });
+});
+
+describe('setLocale', () => {
+  it('holds no language until main names one, then shows the choice main stored', async () => {
+    expect(useSettingsStore.getState().locale).toBeUndefined();
+    bridge.answer({ locale: 'en' });
+    await useSettingsStore.getState().setLocale('en');
+    expect(bridge.locales()).toEqual(['en']);
+    expect(useSettingsStore.getState().locale).toBe('en');
+  });
+
+  it('leaves the shown language where it was when the write is refused', async () => {
+    bridge.answer({ locale: 'en' });
+    await useSettingsStore.getState().setLocale('en');
+    bridge.answer(new Error('disk unavailable'));
+    await expect(useSettingsStore.getState().setLocale('ja')).rejects.toThrow('disk unavailable');
+    expect(useSettingsStore.getState().locale).toBe('en');
   });
 });
 

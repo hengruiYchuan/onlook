@@ -378,6 +378,7 @@ const answers: Omit<StudioBridge, Inert> & Partial<Pick<StudioBridge, Inert>> = 
   settingsSetCodePanel: async (experimentalCodePanel) => ({ experimentalCodePanel }),
   settingsSetAnalytics: async (analyticsEnabled) => ({ analyticsEnabled }),
   settingsSetNotificationSound: async (notificationSound) => ({ notificationSound }),
+  settingsSetLocale: async ({ locale }) => ({ locale }),
   settingsResolveDiscoverCta: async () => ({ discoverCtaResolved: true }),
   settingsResolveAgentSetupCard: async () => ({ agentSetupCardResolved: true }),
   settingsDismissTipsPill: async () => ({ tipsPillDismissed: true }),

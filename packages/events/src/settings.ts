@@ -21,6 +21,21 @@ export interface SettingsState {
   tourSeen?: boolean;
   /** Absent until the first launch with tip moments stamps it; Reset tips writes `projects: 0` (ONL-2960). */
   tipsBaseline?: TipsBaseline;
+  /** The language the person chose; absent means nobody chose, so the build's default stands. */
+  locale?: SettingsLocale;
+}
+
+/** The languages Settings offers. `pseudo` is a developer switch, never a choice on screen. */
+export type SettingsLocale = 'en' | 'ja' | 'zh-CN';
+
+export const SETTINGS_LOCALES: readonly SettingsLocale[] = ['en', 'ja', 'zh-CN'];
+
+export function isSettingsLocale(value: unknown): value is SettingsLocale {
+  return typeof value === 'string' && (SETTINGS_LOCALES as readonly string[]).includes(value);
+}
+
+export interface SetLocaleRequest {
+  locale: SettingsLocale;
 }
 
 export interface TipsBaseline {

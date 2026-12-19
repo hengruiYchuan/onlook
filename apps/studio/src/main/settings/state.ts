@@ -2,11 +2,13 @@ import {
   HARNESS_IDS,
   isRecord,
   isNotificationSoundPreference,
+  isSettingsLocale,
   notificationPreference,
   type NotificationPreference,
   notificationSoundPreference,
   type NotificationSoundPreference,
   type HarnessId,
+  type SettingsLocale,
   type SettingsState,
   tipsBaseline,
   type TipsBaseline,
@@ -141,6 +143,19 @@ export function setSettingsHarness(harness: HarnessId): boolean {
 
 export function clearSettingsHarness(): void {
   domain.update(withoutHarness);
+}
+
+/** Absent means nobody chose: the build's own default language stands until someone does. */
+export function settingsLocale(): SettingsLocale | undefined {
+  const value: unknown = fields(domain.read()).locale;
+  return isSettingsLocale(value) ? value : undefined;
+}
+
+/** Returns whether the stored choice moved, so a handler can stay quiet about a no-op. */
+export function setSettingsLocale(locale: SettingsLocale): boolean {
+  if (settingsLocale() === locale) return false;
+  domain.update((current) => ({ ...fields(current), locale }));
+  return true;
 }
 
 export function resetSettingsCache(): void {
