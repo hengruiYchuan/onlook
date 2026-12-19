@@ -1,3 +1,4 @@
+// Modified in the Onlook Source fork (Apache-2.0); upstream: onlook-dev/onlook.
 import { app, type WebContents } from 'electron';
 import { handle, on } from '../ipc/bridge.js';
 import {
@@ -28,6 +29,7 @@ import { requestCloseActiveTab, requestSettingsView, requestTabCommand } from '.
 import { sendToRenderer } from '../tabs/broadcast.js';
 import { checkForUpdatesNow, updateState } from '../updater/index.js';
 import { flagOn } from '../flags/index.js';
+import { capabilities } from '../cloud/capabilities.js';
 import { openTaskManager } from '../task-manager/window.js';
 import { presentation } from '@studio/i18n/update';
 import { hostPlatform, isWindows } from '../env/platform.js';
@@ -164,15 +166,18 @@ export function runAppCommand(
   }
 }
 
-/** Reset is the one command a build can lack (`main/reset/`), and the app menu's own commands exist only where the app menu is drawn; the renderer draws what this answers. */
+/** Reset and Check for Updates are the commands a build can lack (`main/reset/`, `main/updater/`), and the app menu's own commands exist only where the app menu is drawn; the renderer draws what this answers. */
 export function availableAppCommands(
   platform: NodeJS.Platform = hostPlatform(),
   isResetOffered: () => boolean = isResetAvailable,
   isTaskManagerOffered: () => boolean = () => flagOn('task-manager'),
+  isUpdateOffered: () => boolean = () => capabilities().updates,
 ): readonly AppCommand[] {
   return APP_COMMAND_ORDER.filter((command) => {
     if (command === 'reset-studio') return isResetOffered();
     if (command === 'task-manager' && !isTaskManagerOffered()) return false;
+    // A build with no updater has nothing to check: a source build would only refuse the press.
+    if (command === 'check-for-updates') return isUpdateOffered();
     const entry: AppCommandEntry = APP_COMMANDS[command];
     return entry.isAppMenuOnly !== true || isWindows(platform);
   });

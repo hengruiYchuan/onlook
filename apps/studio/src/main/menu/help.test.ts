@@ -1,3 +1,4 @@
+// Modified in the Onlook Source fork (Apache-2.0); upstream: onlook-dev/onlook.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'bun:test';
 import { MENU_ACCELERATORS } from '@studio/events';
@@ -19,6 +20,13 @@ describe('the Help menu items', () => {
     for (const item of HELP_ITEMS) {
       expect(typeof en[item.labelKey], `${item.labelKey} is not in the catalog`).toBe('string');
     }
+  });
+});
+
+describe('the update items', () => {
+  // The template needs Electron's Menu to build, so this reads the source the way the accelerator checks do.
+  it('draws Check for Updates and Restart to Update only where the build has an updater (ONL-2950)', () => {
+    expect(menuSource).toContain('capabilities().updates ? [checkItem(state), restartItem(state)] : []');
   });
 });
 

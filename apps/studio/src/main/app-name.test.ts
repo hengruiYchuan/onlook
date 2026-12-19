@@ -1,3 +1,4 @@
+// Modified in the Onlook Source fork (Apache-2.0); upstream: onlook-dev/onlook.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'bun:test';
 import { t } from '@studio/i18n';
@@ -38,6 +39,11 @@ describe('the Safe Storage application name', () => {
     expect(t('menu.quit')).toBe('Quit Onlook');
     expect(t('menu.about')).toBe('About Onlook');
     expect(t('menu.hide')).toBe('Hide Onlook');
+  });
+
+  it('keeps the rule under About off a menu that has nothing else to separate from it', () => {
+    // A source build draws neither update item, and a packaged one on the public channel no Reset either.
+    expect(menu).toContain('underAbout.length > 0 ? [{ type: \'separator\' as const }, ...underAbout] : []');
   });
 
   it('keeps the About panel named Onlook rather than the encryption namespace', () => {

@@ -1,12 +1,19 @@
+// Modified in the Onlook Source fork (Apache-2.0); upstream: onlook-dev/onlook.
 // Markup only: Bun has no DOM, so the rail's footer arrives here as the HTML it renders.
 
-import { describe, expect, it } from 'bun:test';
+import { afterEach, describe, expect, it } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
 
+import { seedCapabilities } from '../capabilities.js';
 import { ProjectsSidebar, type ProjectsSidebarProps } from './ProjectsSidebar.js';
 
 const CARD = 'data-testid="projects-discover"';
 const VERSION = 'data-testid="projects-version"';
+const BADGE = 'data-testid="projects-beta-badge"';
+
+afterEach(() => {
+  seedCapabilities();
+});
 
 const WORKSPACES = [{ id: 'zest-maps', name: 'zest-maps' }];
 
@@ -92,5 +99,20 @@ describe('the rail footer (ONL-2443)', () => {
   it('draws the account with no card and no version, and holds no empty footer without one', () => {
     expect(markup({ account: <span data-testid="fake-account" /> })).toContain('fake-account');
     expect(markup({ account: null })).not.toContain('projects-footer-group');
+  });
+});
+
+describe('the beta chip beside the wordmark', () => {
+  it('is a button that checks for updates only where the build has an updater', () => {
+    seedCapabilities({ updates: true });
+    const html = markup();
+    expect(html).toContain(BADGE);
+    expect(html).toContain('aria-label="Check for updates"');
+  });
+
+  it('is a plain chip with no press to refuse where the build has none (ONL-2950)', () => {
+    const html = markup();
+    expect(html).toContain(BADGE);
+    expect(html).not.toContain('aria-label="Check for updates"');
   });
 });

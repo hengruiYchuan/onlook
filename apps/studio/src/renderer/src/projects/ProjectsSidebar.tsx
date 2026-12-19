@@ -1,3 +1,4 @@
+// Modified in the Onlook Source fork (Apache-2.0); upstream: onlook-dev/onlook.
 import { useWorkspacePreview, WorkspacePreviewCard } from './WorkspacePreviewCard.js';
 import { useRef, useState } from 'react';
 import { ContextMenu } from '@astryxdesign/core/ContextMenu';
@@ -25,6 +26,7 @@ import { SidebarRow } from './SidebarRow.js';
 import { SidebarSectionHeader } from './SidebarSectionHeader.js';
 import { DropLine } from '../reorder/DropLine.jsx';
 import { AddCodebase } from '../github-import/AddCodebase.js';
+import { capable } from '../capabilities.js';
 import { studio } from '../bridge.js';
 
 /**
@@ -220,6 +222,29 @@ export function ProjectsSidebar({
 
   const workspacePreview = useWorkspacePreview(workspaces);
 
+  /* The chip only checks for updates where the build has an updater: a source build's press would be refused with no word shown, so there the chip is a plain label (ONL-2950). */
+  const isUpdateOffered = capable('updates');
+  const betaBadge = (
+    <HStack
+      {...(isUpdateOffered ? { as: 'button' } : {})}
+      vAlign="center"
+      justify="center"
+      paddingInline={2}
+      paddingBlock={1}
+      style={isUpdateOffered ? BETA_BADGE : { ...BETA_BADGE, cursor: 'default' }}
+      {...(isUpdateOffered ? { 'aria-label': t('projects.badge.beta.tooltip'), onClick: () => studio().updateCheck() } : {})}
+      data-testid="projects-beta-badge"
+    >
+      {/* ⚠️ The ink rides on the TEXT node, not the badge — `Text` carries
+          its own colour rule, so a colour inherited from the wrapper is
+          overridden and the badge paints white (the same defeat as the
+          destructive menu item; see `menus.tsx`). */}
+      <Text size="2xs" style={BETA_INK}>
+        {t('projects.badge.beta')}
+      </Text>
+    </HStack>
+  );
+
   const draggableRow = (workspace: Workspace): React.JSX.Element => {
     const { id } = workspace;
     // Drawn over the dragged row too: the line always shows where a drop lands, a no-move included.
@@ -335,27 +360,11 @@ export function ProjectsSidebar({
     >
       <HStack vAlign="center" justify="between">
         <OnlookWordmark role="img" aria-label={t('app.name')} height={11} style={{ marginInlineStart: 'var(--spacing-2)', marginInlineEnd: 'var(--spacing-1)' }} />
-        <Tooltip content={t('projects.badge.beta.tooltip')} placement="below">
-        <HStack
-          as="button"
-          vAlign="center"
-          justify="center"
-          paddingInline={2}
-          paddingBlock={1}
-          style={BETA_BADGE}
-          aria-label={t('projects.badge.beta.tooltip')}
-          onClick={() => studio().updateCheck()}
-          data-testid="projects-beta-badge"
-        >
-          {/* ⚠️ The ink rides on the TEXT node, not the badge — `Text` carries
-              its own colour rule, so a colour inherited from the wrapper is
-              overridden and the badge paints white (the same defeat as the
-              destructive menu item; see `menus.tsx`). */}
-          <Text size="2xs" style={BETA_INK}>
-            {t('projects.badge.beta')}
-          </Text>
-        </HStack>
-        </Tooltip>
+        {isUpdateOffered ? (
+          <Tooltip content={t('projects.badge.beta.tooltip')} placement="below">
+            {betaBadge}
+          </Tooltip>
+        ) : betaBadge}
       </HStack>
 
       {/* The two ways to start, together; a code folder leads because those projects retain far longer; inside a Workspace, New Project is that page's lead instead (ONL-2744). */}

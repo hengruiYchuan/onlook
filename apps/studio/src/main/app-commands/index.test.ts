@@ -1,3 +1,4 @@
+// Modified in the Onlook Source fork (Apache-2.0); upstream: onlook-dev/onlook.
 import { afterEach, describe, expect, it } from 'bun:test';
 import type { TabCommand } from '@studio/events';
 
@@ -200,6 +201,11 @@ describe('which commands a build offers', () => {
   it('offers the Task Manager only where its flag is on', () => {
     expect(availableAppCommands('win32', () => true, () => false)).not.toContain('task-manager');
     expect(availableAppCommands('win32', () => true, () => true)).toContain('task-manager');
+  });
+
+  it('offers Check for Updates only on a build whose provider updates itself', () => {
+    expect(availableAppCommands('win32', () => true, () => true, () => false)).not.toContain('check-for-updates');
+    expect(availableAppCommands('win32', () => true, () => true, () => true)).toContain('check-for-updates');
   });
 });
 
