@@ -1,3 +1,5 @@
+> **Fork 声明**：本仓库是 [onlook-dev/onlook](https://github.com/onlook-dev/onlook) 的二次开发版本，产品名为 **Onlook Source**，基于 Apache License 2.0。Onlook 名称、Logo、图标与相关品牌资产版权归 Onlook（On Off, Inc.）所有，本 fork 不主张对其的所有权；如需对外分发，请先替换品牌资产或取得授权。上游文档中的下载链接、官网与社交媒体入口指向官方版本，与本 fork 无关。
+
 <div align="center">
 <img width="800" alt="header image" src="assets/web-preview.png">
 <h3 align="center">Onlook</h3>

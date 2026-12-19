@@ -1,3 +1,4 @@
+// Modified in the Onlook Source fork (Apache-2.0); upstream: onlook-dev/onlook.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'bun:test';
 import { t } from '@studio/i18n';

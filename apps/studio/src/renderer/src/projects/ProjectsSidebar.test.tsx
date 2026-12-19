@@ -1,3 +1,4 @@
+// Modified in the Onlook Source fork (Apache-2.0); upstream: onlook-dev/onlook.
 // Markup only: Bun has no DOM, so the rail's footer arrives here as the HTML it renders.
 
 import { afterEach, describe, expect, it } from 'bun:test';

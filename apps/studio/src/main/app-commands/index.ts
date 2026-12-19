@@ -1,3 +1,4 @@
+// Modified in the Onlook Source fork (Apache-2.0); upstream: onlook-dev/onlook.
 import { app, type WebContents } from 'electron';
 import { handle, on } from '../ipc/bridge.js';
 import {

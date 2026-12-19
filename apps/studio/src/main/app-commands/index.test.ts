@@ -1,3 +1,4 @@
+// Modified in the Onlook Source fork (Apache-2.0); upstream: onlook-dev/onlook.
 import { afterEach, describe, expect, it } from 'bun:test';
 import type { TabCommand } from '@studio/events';
 

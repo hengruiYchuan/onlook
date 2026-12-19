@@ -1,3 +1,4 @@
+// Modified in the Onlook Source fork (Apache-2.0); upstream: onlook-dev/onlook.
 import { useWorkspacePreview, WorkspacePreviewCard } from './WorkspacePreviewCard.js';
 import { useRef, useState } from 'react';
 import { ContextMenu } from '@astryxdesign/core/ContextMenu';

@@ -1,3 +1,4 @@
+// Modified in the Onlook Source fork (Apache-2.0); upstream: onlook-dev/onlook.
 import { app, BaseWindow, BrowserWindow, Menu, type MenuItemConstructorOptions } from 'electron';
 import { APP_COMMANDS, IPC_EMIT, MENU_ACCELERATORS, TAB_SHORTCUTS, type AppCommand, type TabShortcut, type CanvasZoomCommand, type ReportOpen, type UpdateState } from '@studio/events';
 import { requestTabCommand } from '../tabs/signals.js';
