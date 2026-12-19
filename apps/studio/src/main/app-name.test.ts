@@ -40,6 +40,11 @@ describe('the Safe Storage application name', () => {
     expect(t('menu.hide')).toBe('Hide Onlook');
   });
 
+  it('keeps the rule under About off a menu that has nothing else to separate from it', () => {
+    // A source build draws neither update item, and a packaged one on the public channel no Reset either.
+    expect(menu).toContain('underAbout.length > 0 ? [{ type: \'separator\' as const }, ...underAbout] : []');
+  });
+
   it('keeps the About panel named Onlook rather than the encryption namespace', () => {
     expect(startup).toContain("applicationName: t('app.name')");
     expect(buildIdentity(true).productName).toBe('Onlook');

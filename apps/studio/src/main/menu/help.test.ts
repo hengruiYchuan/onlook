@@ -22,6 +22,13 @@ describe('the Help menu items', () => {
   });
 });
 
+describe('the update items', () => {
+  // The template needs Electron's Menu to build, so this reads the source the way the accelerator checks do.
+  it('draws Check for Updates and Restart to Update only where the build has an updater (ONL-2950)', () => {
+    expect(menuSource).toContain('capabilities().updates ? [checkItem(state), restartItem(state)] : []');
+  });
+});
+
 describe('the menu accelerator table', () => {
   // An accelerator written at a call site is invisible to the collision guard in
   // renderer/src/shortcuts/registry.test.ts, which reads this table (ONL-2350).

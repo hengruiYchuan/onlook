@@ -244,7 +244,10 @@ function windowMenu(): MenuItemConstructorOptions {
 }
 
 function template(state: UpdateState): MenuItemConstructorOptions[] {
-  const updateItems: MenuItemConstructorOptions[] = [checkItem(state), restartItem(state)];
+  // A build with no updater draws neither item: a source build would only refuse the press (ONL-2950).
+  const updateItems: MenuItemConstructorOptions[] = capabilities().updates ? [checkItem(state), restartItem(state)] : [];
+  // The rule under About separates it from these; with neither of them drawn it would sit beside the rule before Quit.
+  const underAbout: MenuItemConstructorOptions[] = [...updateItems, ...resetItems()];
 
   const menus: MenuItemConstructorOptions[] = [];
 
@@ -252,9 +255,7 @@ function template(state: UpdateState): MenuItemConstructorOptions[] {
     label: t('app.name'),
     submenu: [
       { role: 'about', label: t('menu.about') },
-      { type: 'separator' },
-      ...updateItems,
-      ...resetItems(),
+      ...(underAbout.length > 0 ? [{ type: 'separator' as const }, ...underAbout] : []),
       ...(isMac() ? [
         { type: 'separator' as const },
         { role: 'services' as const },

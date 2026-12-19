@@ -201,6 +201,11 @@ describe('which commands a build offers', () => {
     expect(availableAppCommands('win32', () => true, () => false)).not.toContain('task-manager');
     expect(availableAppCommands('win32', () => true, () => true)).toContain('task-manager');
   });
+
+  it('offers Check for Updates only on a build whose provider updates itself', () => {
+    expect(availableAppCommands('win32', () => true, () => true, () => false)).not.toContain('check-for-updates');
+    expect(availableAppCommands('win32', () => true, () => true, () => true)).toContain('check-for-updates');
+  });
 });
 
 describe('the view a command acts on', () => {
