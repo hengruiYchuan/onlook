@@ -7,9 +7,9 @@ import { Selector } from '@astryxdesign/core/Selector';
 import { Switch } from '@astryxdesign/core/Switch';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
-import { HARNESS_IDS, findModelChoice, modelLabel, type EffortLevel, type HarnessId, type ModelChoice, type SettingsState } from '@studio/events';
+import { HARNESS_IDS, SETTINGS_LOCALES, findModelChoice, modelLabel, type EffortLevel, type HarnessId, type ModelChoice, type SettingsLocale, type SettingsState } from '@studio/events';
 import { effortLabel } from '../chat/composerControls.js';
-import { t } from '@studio/i18n';
+import { t, type StringKey } from '@studio/i18n';
 import { ClaudeMarkIcon, OpenAiMarkIcon, modelMarkIcon } from '../icons/glyphs.js';
 import { offersSetUp, type Readiness } from './readiness.js';
 
@@ -24,7 +24,49 @@ export const SETTINGS_TESTIDS = {
   modelSelector: 'settings-model-selector',
   effortRow: 'settings-effort-row',
   effortSelector: 'settings-effort-selector',
+  languageRow: 'settings-language-row',
+  languageSelector: 'settings-language-selector',
 } as const;
+
+/** Each language names itself, so the row reads the same to whoever is looking for their own. */
+const LANGUAGE_LABEL: Record<SettingsLocale, StringKey> = {
+  en: 'settings.language.option.en',
+  ja: 'settings.language.option.ja',
+  'zh-CN': 'settings.language.option.zh-CN',
+};
+
+export interface LanguageRowProps {
+  /** The stored choice; `undefined` shows the language the app is already in. */
+  value: SettingsLocale | undefined;
+  /** What the app opened in, which is what a person sees while nobody has chosen. */
+  active: SettingsLocale;
+  onChange: (locale: SettingsLocale) => void;
+}
+
+export function LanguageRow({ value, active, onChange }: LanguageRowProps): React.JSX.Element {
+  return (
+    <SettingsRow
+      label={t('settings.language.label')}
+      description={t('settings.language.description')}
+      testId={SETTINGS_TESTIDS.languageRow}
+      facts={{ value: value ?? active }}
+      control={
+        <Selector
+          label={t('settings.language.label')}
+          isLabelHidden
+          size="sm"
+          placement="below"
+          options={SETTINGS_LOCALES.map((locale) => ({ value: locale, label: t(LANGUAGE_LABEL[locale]) }))}
+          value={value ?? active}
+          onChange={(next) => {
+            if (next === 'en' || next === 'ja' || next === 'zh-CN') onChange(next);
+          }}
+          data-testid={SETTINGS_TESTIDS.languageSelector}
+        />
+      }
+    />
+  );
+}
 
 export interface SettingsSwitchProps {
   value: boolean;

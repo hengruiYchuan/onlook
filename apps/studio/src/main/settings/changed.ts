@@ -11,7 +11,7 @@ import { catalogFor, defaultPreference } from '../agent-host/preferences.js';
 import { storedHarness } from '../agent-host/sessions.js';
 import { broadcastToRenderers } from '../tabs/broadcast.js';
 import { resolvedHarness } from './resolve.js';
-import { agentSetupCardResolved, analyticsEnabled, discoverCtaResolved, tipsPillDismissed, tourSeen, experimentalCodePanel, notificationSoundSettings, notificationSettings } from './state.js';
+import { agentSetupCardResolved, analyticsEnabled, discoverCtaResolved, tipsPillDismissed, tourSeen, experimentalCodePanel, notificationSoundSettings, notificationSettings, settingsLocale } from './state.js';
 import { connectorsNoticeDismissed } from './state.js';
 import { storedTipsBaseline, telemetryConsent } from './state.js';
 
@@ -22,9 +22,11 @@ export function settingsState(): SettingsState {
   const notificationSound = notificationSoundSettings();
   const notifications = notificationSettings();
   const tipsBaseline = storedTipsBaseline();
+  const locale = settingsLocale();
   return {
     analyticsEnabled: analyticsEnabled(),
     telemetryConsent: telemetryConsent(),
+    ...(locale === undefined ? {} : { locale }),
     ...(notifications.enabled || notifications.invitation !== 'unseen' || notifications.delivery !== 'unconfirmed' ? { notifications } : {}),
     experimentalCodePanel: experimentalCodePanel(),
     ...(notificationSound === undefined ? {} : { notificationSound }),

@@ -2,10 +2,12 @@ import { handle } from '../ipc/bridge.js';
 import {
   HARNESS_IDS,
   IPC_INVOKE,
+  isSettingsLocale,
   type DefaultPatch,
   type HarnessId,
   type SetDefaultRequest,
   type SetHarnessRequest,
+  type SetLocaleRequest,
   type SettingsDefaults,
   type SettingsState,
 } from '@studio/events';
@@ -13,7 +15,7 @@ import { noteHarnessDefaultChanged } from '../agent-host/index.js';
 import { rememberDefault } from '../agent-host/preferences.js';
 import { storedHarness } from '../agent-host/sessions.js';
 import { broadcastSettingsChanged, settingsDefaults, settingsState } from './changed.js';
-import { analyticsEnabled, dismissTipsPill, markTourSeen, resetTips, resolveAgentSetupCard, resolveDiscoverCta, setAnalyticsEnabled, setExperimentalCodePanel, setSettingsHarness, setNotificationSoundSettings } from './state.js';
+import { analyticsEnabled, dismissTipsPill, markTourSeen, resetTips, resolveAgentSetupCard, resolveDiscoverCta, setAnalyticsEnabled, setExperimentalCodePanel, setSettingsHarness, setSettingsLocale, setNotificationSoundSettings } from './state.js';
 import { dismissConnectorsNotice } from './state.js';
 import { capture, refreshTelemetryConsent } from '../telemetry/index.js';
 import { recordAgentDefaultChanged, recordExperimentalToggled } from './telemetry.js';
@@ -125,6 +127,18 @@ export function registerSettingsHandlers(): void {
 
   handle(IPC_INVOKE.settingsResolveAgentSetupCard, (): SettingsState => {
     resolveAgentSetupCard();
+    const next = settingsState();
+    broadcastSettingsChanged(next);
+    return next;
+  });
+
+  handle(IPC_INVOKE.settingsSetLocale, (_event, req: SetLocaleRequest): SettingsState => {
+    const locale = req?.locale;
+    if (!isSettingsLocale(locale)) {
+      throw new Error(`settings:setLocale: "${String(locale)}" is not a language Settings offers.`);
+    }
+    // Main only persists the choice: every view reads its language once as it loads, so the new one shows on the next launch.
+    setSettingsLocale(locale);
     const next = settingsState();
     broadcastSettingsChanged(next);
     return next;

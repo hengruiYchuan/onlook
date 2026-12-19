@@ -45,5 +45,11 @@
   "settings.agentApps.approved.description": "Apps you allowed to use Onlook MCP on this computer. Remove takes away an app’s access until you allow it again.",
   "settings.agentApps.approved.line": "Can use Onlook MCP",
   "settings.agentApps.approved.selfNamed": "Onlook can’t confirm this name",
-  "settings.agentApps.approved.removing": "Removing access…"
+  "settings.agentApps.approved.removing": "Removing access…",
+  "settings.language.title": "Language",
+  "settings.language.label": "Language",
+  "settings.language.description": "The interface language. Takes effect the next time Onlook opens.",
+  "settings.language.option.en": "English",
+  "settings.language.option.ja": "日本語",
+  "settings.language.option.zh-CN": "简体中文"
 }

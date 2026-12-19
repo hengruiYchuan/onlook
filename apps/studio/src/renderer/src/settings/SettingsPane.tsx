@@ -9,6 +9,7 @@ import { NotificationSettingsRow, type NotificationControls } from '../notificat
 import {
   DefaultAgentRow,
   AnalyticsRow,
+  LanguageRow,
   ResetTipsRow,
   DefaultEffortRow,
   DefaultModelRow,
@@ -18,6 +19,7 @@ import {
   type DefaultEffortRowProps,
   type DefaultModelRowProps,
   type AnalyticsRowProps,
+  type LanguageRowProps,
   type ResetTipsRowProps,
 } from './rows.js';
 
@@ -40,6 +42,8 @@ export interface SettingsSectionsProps {
   effort?: DefaultEffortRowProps;
   tips?: ResetTipsRowProps;
   agentApps?: ReactNode;
+  /** The interface language; a caller that draws no language row leaves it out, as the showroom and the tests do. */
+  language?: LanguageRowProps;
 }
 
 /** The sections alone, for a column whose header already carries the title (the projects view). */
@@ -55,6 +59,7 @@ export function SettingsSections({
   analytics,
   tips,
   agentApps,
+  language,
 }: SettingsSectionsProps): React.JSX.Element {
   return (
     <VStack className="settings-pane" gap={8} style={{ ...COLUMN, ...PANE_LEADING }} data-testid={SETTINGS_TESTIDS.pane}>
@@ -64,6 +69,7 @@ export function SettingsSections({
         {effort !== undefined && <DefaultEffortRow {...effort} />}
       </SettingsSection>
       {agentApps}
+      {language !== undefined && <SettingsSection label={t('settings.language.title')} testId="settings-section-language"><LanguageRow {...language} /></SettingsSection>}
       {notifications !== undefined && <SettingsSection label={t('notifications.title')} testId="settings-section-notifications"><NotificationSettingsRow {...notifications} /></SettingsSection>}
       {analytics !== undefined && <SettingsSection label={t(analytics.consent === undefined ? 'settings.analytics.title' : 'telemetry.settings.section')} testId="settings-section-analytics"><AnalyticsRow {...analytics} /></SettingsSection>}
       {tips !== undefined && <SettingsSection label={t('settings.tips.title')} testId="settings-section-tips"><ResetTipsRow {...tips} /></SettingsSection>}

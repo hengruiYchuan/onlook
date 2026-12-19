@@ -11,6 +11,8 @@ const {
   resolveDiscoverCta,
   setSettingsHarness,
   settingsHarness,
+  settingsLocale,
+  setSettingsLocale,
   notificationSoundSettings,
   setNotificationSoundSettings,
   experimentalCodePanel,
@@ -587,6 +589,34 @@ describe('the settings:changed payload (ONL-2443)', () => {
 
     expect(settingsHarness()).toBeUndefined();
     expect(settingsState()).toEqual({ harness: 'codex', experimentalCodePanel: false, analyticsEnabled: true });
+  });
+});
+
+describe('the language choice', () => {
+  it('stays absent until someone chooses, then survives a fresh read beside the other settings', () => {
+    useOwnStateRoot('locale-choice');
+    expect(settingsLocale()).toBeUndefined();
+    expect(settingsState().locale).toBeUndefined();
+
+    expect(setSettingsLocale('en')).toBe(true);
+    setSettingsHarness('codex');
+    resetSettingsCache();
+
+    expect(settingsLocale()).toBe('en');
+    expect(settingsState()).toMatchObject({ locale: 'en', harness: 'codex' });
+  });
+
+  it('reports no move when the stored language is the one asked for', () => {
+    useOwnStateRoot('locale-choice-same');
+    setSettingsLocale('zh-CN');
+    expect(setSettingsLocale('zh-CN')).toBe(false);
+  });
+
+  it('ignores a hand-edited value that is not a language Settings offers', () => {
+    const root = useOwnStateRoot('locale-choice-junk');
+    seedSettings(root, { locale: 'pseudo' });
+    expect(settingsLocale()).toBeUndefined();
+    expect(settingsState().locale).toBeUndefined();
   });
 });
 

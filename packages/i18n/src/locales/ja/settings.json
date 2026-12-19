@@ -45,5 +45,11 @@
   "settings.agentApps.approved.description": "このコンピューターで Onlook MCP の使用を許可したアプリです。削除すると、もう一度許可するまでそのアプリは使えなくなります。",
   "settings.agentApps.approved.line": "Onlook MCP を使用できます",
   "settings.agentApps.approved.selfNamed": "Onlook ではこの名前を確認できません",
-  "settings.agentApps.approved.removing": "アクセスを削除中…"
+  "settings.agentApps.approved.removing": "アクセスを削除中…",
+  "settings.language.title": "言語",
+  "settings.language.label": "言語",
+  "settings.language.description": "インターフェースの言語です。次回 Onlook を開いたときに反映されます。",
+  "settings.language.option.en": "English",
+  "settings.language.option.ja": "日本語",
+  "settings.language.option.zh-CN": "简体中文"
 }

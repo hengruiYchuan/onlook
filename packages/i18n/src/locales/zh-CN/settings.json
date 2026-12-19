@@ -45,5 +45,11 @@
   "settings.agentApps.approved.description": "在这台电脑上允许使用 Onlook MCP 的应用。移除后，需重新允许该应用才能再次使用。",
   "settings.agentApps.approved.line": "可以使用 Onlook MCP",
   "settings.agentApps.approved.selfNamed": "Onlook 无法确认此名称",
-  "settings.agentApps.approved.removing": "正在移除访问权限…"
+  "settings.agentApps.approved.removing": "正在移除访问权限…",
+  "settings.language.title": "语言",
+  "settings.language.label": "语言",
+  "settings.language.description": "界面语言。下次打开 Onlook 时生效。",
+  "settings.language.option.en": "English",
+  "settings.language.option.ja": "日本語",
+  "settings.language.option.zh-CN": "简体中文"
 }

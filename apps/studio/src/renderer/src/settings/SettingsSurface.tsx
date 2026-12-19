@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { VStack } from '@astryxdesign/core/VStack';
-import type { DefaultPatch, EffortLevel, HarnessId } from '@studio/events';
+import type { DefaultPatch, EffortLevel, HarnessId, SettingsLocale } from '@studio/events';
 import { SetupDialogHost } from '../agent-setup/SetupDialogHost.js';
 import { useAgentSetupStore } from '../agent-setup/store.js';
 import { claudeBillingLabel } from '../agents/mapping.js';
 import { agentSetupStrings } from '../agent-setup/strings.js';
 import { useNotificationControls } from '../notifications/NotificationSurfaces.js';
 import { useFlag } from '../flags/store.js';
+import { activeLocale } from '@studio/i18n';
 import { carriesEffort, offersTipsReset, selectedDefaults, type SelectedDefaults } from './derive.js';
 import { settingsReadiness } from './readiness.js';
 import { SettingsSections } from './SettingsPane.js';
@@ -48,6 +49,11 @@ export function SettingsSurface(): React.JSX.Element {
   const saveFailed = useSettingsStore((state) => state.codePanelSaveFailed);
   const harness = useSettingsStore((s) => s.harness);
   const setHarness = useSettingsStore((s) => s.setHarness);
+  const locale = useSettingsStore((s) => s.locale);
+  const setLocale = useSettingsStore((s) => s.setLocale);
+  /* What the app opened in; `pseudo` is a developer switch, so the row shows the English it reads as. */
+  const openedIn = activeLocale();
+  const active: SettingsLocale = openedIn === 'ja' || openedIn === 'zh-CN' ? openedIn : 'en';
   const defaults = useSettingsStore((s) => s.defaults);
   const setDefault = useSettingsStore((s) => s.setDefault);
   const claude = useAgentSetupStore((s) => s.claude);
@@ -110,6 +116,7 @@ export function SettingsSurface(): React.JSX.Element {
         models={models}
         effort={effort}
         {...(isTipsResetOffered ? { tips: { state: tipsState, onReset: onResetTips } } : {})}
+        language={{ value: locale, active, onChange: (next) => void setLocale(next) }}
         agentApps={<AgentAppsSettings />}
       />}
       {open === null ? null : (

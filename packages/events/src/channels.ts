@@ -94,6 +94,7 @@ import type { SidebarLayout } from './sidebar-layout.js';
 import type {
   SetDefaultRequest,
   SetHarnessRequest,
+  SetLocaleRequest,
   SettingsDefaults,
   SettingsState,
 } from './settings.js';
@@ -313,6 +314,8 @@ export const CHANNELS = {
     notificationAction: { name: 'notifications:action', from: TAB, request: one<NotificationAction>(), response: of<SettingsState>(), tab: 'notificationAction' },
     settingsSetCodePanel: { name: 'settings:setCodePanel', from: TAB, request: one<boolean>(), response: of<SettingsState>(), tab: 'settingsSetCodePanel' },
     settingsSetAnalytics: { name: 'settings:setAnalytics', from: TAB, request: one<boolean>(), response: of<SettingsState>(), tab: 'settingsSetAnalytics' },
+    /** Main persists the choice; the views read the new language on their next launch, since every view takes its language once as it loads. */
+    settingsSetLocale: { name: 'settings:setLocale', from: TAB, request: one<SetLocaleRequest>(), response: of<SettingsState>(), tab: 'settingsSetLocale' },
     /** One direction: a resolved card never comes back, so there is no request shape and no un-resolve (ONL-2443). */
     settingsResolveDiscoverCta: { name: 'settings:resolveDiscoverCta', from: TAB, request: none, response: of<SettingsState>(), tab: 'settingsResolveDiscoverCta' },
     settingsResolveAgentSetupCard: { name: 'settings:resolveAgentSetupCard', from: TAB, request: none, response: of<SettingsState>(), tab: 'settingsResolveAgentSetupCard' },
