@@ -42,7 +42,7 @@ export interface SettingsSectionsProps {
   effort?: DefaultEffortRowProps;
   tips?: ResetTipsRowProps;
   agentApps?: ReactNode;
-  /** The interface language; omitted by a caller that draws no language row (the projects view's column). */
+  /** The interface language; a caller that draws no language row leaves it out, as the showroom and the tests do. */
   language?: LanguageRowProps;
 }
 

@@ -151,7 +151,7 @@ export function settingsLocale(): SettingsLocale | undefined {
   return isSettingsLocale(value) ? value : undefined;
 }
 
-/** Returns whether the stored choice moved, so a handler can stay quiet about a no-op. */
+/** Returns whether the stored choice moved. The `settings:setLocale` handler broadcasts either way, so every view hears the stored language. */
 export function setSettingsLocale(locale: SettingsLocale): boolean {
   if (settingsLocale() === locale) return false;
   domain.update((current) => ({ ...fields(current), locale }));

@@ -4,7 +4,7 @@ import { cleanupTempFixtures, makeStateRoot } from '@studio/fixtures';
 
 const { chooseLocale } = await import('./index.js');
 const { resetSettingsCache, setSettingsLocale } = await import('../settings/state.js');
-const electron = (await import('electron')) as { app: Record<string, unknown> };
+const electron = (await import('electron')) as unknown as { app: Record<string, unknown> };
 
 const saved = { STUDIO_STATE_ROOT: process.env['STUDIO_STATE_ROOT'], STUDIO_LOCALE: process.env['STUDIO_LOCALE'] };
 
