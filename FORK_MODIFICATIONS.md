@@ -26,6 +26,27 @@ actually offers updates, so the official cloud build behaves exactly as before.
 | `apps/studio/src/renderer/src/projects/ProjectsSidebar.tsx` | The Projects "Beta" badge becomes a plain label instead of a button with a "Check for updates" tooltip when `capable('updates')` is false. | 2026-12-20 | Remove a permanently visible, silently failing update entry from the Projects screen. |
 | `apps/studio/src/renderer/src/projects/ProjectsSidebar.test.tsx` | Added cases for the badge in both states. | 2026-12-20 | Cover the change above. |
 
+## PR #3 — `fix(claude): read the person's own gateway block when verifying Claude`
+
+Branch `fix/merc-129-claude-verify-user-env`, 2026-12-20.
+
+Reason: the Claude availability check ran its verification turn with `settingSources: []`, so it never read
+the `env` block of the person's own `~/.claude/settings.json`, while a chat session does. A machine whose
+Claude Code is set up through a third-party gateway (`ANTHROPIC_BASE_URL` plus a token) therefore failed the
+check with "Not logged in · Please run /login" and Onlook stayed on "Sign in to Claude", even though chat
+itself worked. The check and the connection probe now read that `env` block — and nothing else from the
+file — so a gateway setup is certified as usable, while the user's hooks, MCP servers and permission rules
+still take no part in either.
+
+| File | Change | Date | Reason |
+|---|---|---|---|
+| `apps/studio/src/main/claude/env.ts` | Added `userClaudeSettingsEnv(env)`: reads only the `env` block of the person's `settings.json` (the pinned `CLAUDE_CONFIG_DIR`, else the home directory the child is handed), keeping string values and nothing else. | 2026-12-20 | Give the check and the probe the gateway a chat session would use, without loading any other setting. |
+| `apps/studio/src/main/agent-host/claude-verify.ts` | The verification turn's `env` is now the caller's env with the user's own block layered over it. `settingSources: []`, `disableAllHooks`, `strictMcpConfig` and the empty tool set are unchanged. | 2026-12-20 | Stop certifying a gateway setup as signed out; the user's hooks and MCP servers still never run in a verification. |
+| `apps/studio/src/main/agent-host/connection.ts` | The probe's `env` is layered the same way; `settingSources: []` is unchanged. | 2026-12-20 | Keep the probe consistent with the check and with the chat session. |
+| `apps/studio/src/main/agent-host/claude-verify.test.ts` | Added cases for the gateway block reaching the turn env, for an unreadable or absent block leaving the env alone, and for an OAuth-only machine reading nothing. | 2026-12-20 | Cover the change above. |
+| `apps/studio/src/main/agent-host/connection-gateway.test.ts` | Added (new file): the probe carries the block, loads no setting source, and is unchanged when the block is absent or unreadable. | 2026-12-20 | Cover the probe change above. |
+| `.changeset/claude-gateway-verification.md` | Added (new file). | 2026-12-20 | Changeset for the user-facing fix. |
+
 ## Documentation
 
 | File | Change | Date | Reason |
