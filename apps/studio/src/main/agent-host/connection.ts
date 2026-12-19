@@ -1,6 +1,7 @@
+// Modified in the Onlook Source fork (Apache-2.0); upstream: onlook-dev/onlook.
 import { tmpdir } from 'node:os';
 import { isBillingFailure, type AgentConnection, type AgentConnectionStatus, type AgentProbeRequest } from '@studio/events';
-import { claudeChildEnv } from '../claude/env.js';
+import { claudeChildEnv, userClaudeSettingsEnv } from '../claude/env.js';
 import { claudeExecutablePath } from './cli-path.js';
 import { devSwitches } from '../env/dev-switches.js';
 
@@ -96,7 +97,8 @@ export async function probeConnection(graceMs = 2_500, signal?: AbortSignal): Pr
         abortController: abort,
         // The chat session's binary and env, or the probe certifies a path nobody uses (ONL-1871).
         pathToClaudeCodeExecutable: claudeExecutablePath(),
-        env,
+        // The user's own gateway block last, as the chat session's `settingSources: ['user']` layers it over the child env (MERC-129).
+        env: { ...env, ...userClaudeSettingsEnv(env) },
         // `[]` unlike the chat session: a user's hooks and MCP servers would run inside the grace period.
         settingSources: [],
       },

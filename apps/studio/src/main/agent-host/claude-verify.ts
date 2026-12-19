@@ -1,3 +1,4 @@
+// Modified in the Onlook Source fork (Apache-2.0); upstream: onlook-dev/onlook.
 // The family is read from the SDK's structured fields; `connection.ts` owns the prose classifiers ONL-2080 was filed against.
 
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -5,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { query } from '@anthropic-ai/claude-agent-sdk';
 import { isBillingFailure, rateLimitHit, type ClaudeVerificationDetail, type ClaudeTurnFacts, type RateLimitWindow } from '@studio/events';
+import { userClaudeSettingsEnv } from '../claude/env.js';
 import { agentVerify } from '../diagnostics/gate.js';
 import type { Env } from '../env/shell-env.js';
 import { log } from '../log/index.js';
@@ -254,7 +256,9 @@ export async function verifyClaudeTurn(options: ClaudeVerifyOptions): Promise<Cl
     }
     let drained: Promise<void>;
     try {
-      drained = drainInto(openTurn(run, cwd, abort, options), seen);
+      // The user's block goes last, as the chat session's `settingSources: ['user']` layers it over the child env: a turn that
+      // certifies a different endpoint than the chat would use proves nothing (MERC-129).
+      drained = drainInto(openTurn(run, cwd, abort, { ...options, env: { ...options.env, ...userClaudeSettingsEnv(options.env) } }), seen);
     } catch (error) {
       // `query()` can refuse synchronously, before a drain exists to carry the throw.
       seen.thrown = thrownOf(error);
@@ -285,7 +289,11 @@ export async function verifyClaudeTurn(options: ClaudeVerifyOptions): Promise<Cl
   }
 }
 
-/** No `model` and no `maxBudgetUsd`: a model the provider will not serve answers 404 about the model, and a ceiling we set reads as a Claude failure (ONL-2496). */
+/**
+ * No `model` and no `maxBudgetUsd`: a model the provider will not serve answers 404 about the model, and a ceiling we set reads as a Claude failure (ONL-2496).
+ * `settingSources: []` stays: the turn's own `env` carries the gateway the chat session would read from the user's settings, so
+ * the user's hooks, MCP servers and permission rules still take no part in a verification (MERC-129).
+ */
 function openTurn(
   run: typeof query,
   cwd: string,

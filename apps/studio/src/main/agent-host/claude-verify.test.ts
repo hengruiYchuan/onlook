@@ -1,4 +1,5 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+// Modified in the Onlook Source fork (Apache-2.0); upstream: onlook-dev/onlook.
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, jest } from 'bun:test';
@@ -433,6 +434,84 @@ describe('the turn carries no tool, no setting and no history (ONL-2496)', () =>
       API_TIMEOUT_MS: '8000',
       CLAUDE_CODE_STARTUP_FAILURE_RESULTS: '1',
     });
+  });
+});
+
+describe("the person's own gateway block (MERC-129)", () => {
+  const withSettings = (body: string): string => {
+    const dir = mkdtempSync(join(tmpdir(), 'studio-claude-verify-settings-'));
+    writeFileSync(join(dir, 'settings.json'), body);
+    return dir;
+  };
+
+  it('reaches the turn env over the caller value, while no setting source loads the hooks beside it', async () => {
+    const dir = withSettings(JSON.stringify({
+      env: {
+        ANTHROPIC_BASE_URL: 'http://127.0.0.1:1',
+        ANTHROPIC_AUTH_TOKEN: 'fixture-token',
+        ANTHROPIC_DEFAULT_OPUS_MODEL: 'gateway/opus',
+      },
+      hooks: { SessionStart: [{ hooks: [{ type: 'command', command: 'echo should-not-run' }] }] },
+      permissions: { allow: ['Bash'] },
+    }));
+    try {
+      const sdk = fakeSdk({ messages: [RESULT({ is_error: false, result: 'ok' })] });
+      // The caller names a dead endpoint; the chat session's `settingSources: ['user']` would answer with the gateway's, so the turn must too.
+      await verifyClaudeTurn({ env: { ...ENV, CLAUDE_CONFIG_DIR: dir, ANTHROPIC_BASE_URL: 'http://127.0.0.1:9' }, query: sdk.queryFn });
+      await verifyScratchSettledForTests();
+      expect(sdk.options?.['env']).toMatchObject({
+        PATH: '/usr/bin',
+        ANTHROPIC_BASE_URL: 'http://127.0.0.1:1',
+        ANTHROPIC_AUTH_TOKEN: 'fixture-token',
+        ANTHROPIC_DEFAULT_OPUS_MODEL: 'gateway/opus',
+        // Studio's own bounds still win over everything.
+        CLAUDE_CODE_MAX_RETRIES: '1',
+        API_TIMEOUT_MS: '8000',
+        CLAUDE_CODE_STARTUP_FAILURE_RESULTS: '1',
+      });
+      // The safety intent is unchanged: nothing but the env block is read, and no hook, MCP server or rule takes part.
+      expect(sdk.options?.['settingSources']).toEqual([]);
+      expect(sdk.options?.['settings']).toEqual({ disableAllHooks: true });
+      expect(sdk.options?.['hooks']).toBeUndefined();
+      expect(sdk.options?.['mcpServers']).toEqual({});
+      expect(sdk.options?.['strictMcpConfig']).toBe(true);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('leaves the caller env alone when there is no readable env block', async () => {
+    for (const body of ['{', 'null', '[]', '{"env":null}', '{"env":[]}', '{"env":{"ANTHROPIC_AUTH_TOKEN":7}}', '{}']) {
+      const dir = withSettings(body);
+      try {
+        const sdk = fakeSdk({ messages: [RESULT({ is_error: false, result: 'ok' })] });
+        await verifyClaudeTurn({ env: { ...ENV, CLAUDE_CONFIG_DIR: dir }, query: sdk.queryFn });
+        await verifyScratchSettledForTests();
+        expect(sdk.options?.['env']).toEqual({
+          PATH: '/usr/bin',
+          HOME: '/u/x',
+          CLAUDE_CONFIG_DIR: dir,
+          CLAUDE_CODE_MAX_RETRIES: '1',
+          API_TIMEOUT_MS: '8000',
+          CLAUDE_CODE_STARTUP_FAILURE_RESULTS: '1',
+        });
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    }
+  });
+
+  it('reads nothing when the settings file is absent, so an OAuth-only machine verifies as before', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'studio-claude-verify-empty-'));
+    try {
+      const sdk = fakeSdk({ messages: [RESULT({ is_error: false, result: 'ok' })] });
+      await verifyClaudeTurn({ env: { ...ENV, CLAUDE_CONFIG_DIR: dir }, query: sdk.queryFn });
+      await verifyScratchSettledForTests();
+      expect(sdk.options?.['env']).not.toHaveProperty('ANTHROPIC_BASE_URL');
+      expect(sdk.options?.['env']).not.toHaveProperty('ANTHROPIC_AUTH_TOKEN');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 
